@@ -1,82 +1,72 @@
-#' Summary table for HDMVMediation models
+#' Summary table for a HDMVMed fit
 #'
-#' `hdmvm_table()` converts the matrix output of the main [bootstrap_model()] function into a searchable/filterable html table using the `DT` package.
+#' `hdmvm_table()` turns the `effects` of a [hdmvmed()] fit into a
+#' searchable html table (via `DT`) or a data frame.
 #'
-#' @param mod_boot A list; the output from [bootstrap_model()]
-#' @param p An integer representing the number of candidate mediators
-#' @param outcomes A character vector with the names of each outcome
-#' @param p.adj.method A character string for the p-value correction method; see \link[stats]{p.adjust}. Defaults to `"BH"`.
-#' @param DT_table A boolean indicating whether to return a DT table
+#' @param fit An object returned by [hdmvmed()].
+#' @param p.adj.method Method for adjusting \eqn{p}-values; see
+#'   [stats::p.adjust()]. Defaults to `"none"`. Adjustment is done separately
+#'   within each family of estimands (all PIDEs; all TIDEs; all DEs; all TEs).
+#' @param selected_only Logical; show only the PIDEs of selected
+#'   mediator-outcome pairs (TIDEs, DEs and TEs are always shown). Default
+#'   `FALSE`.
+#' @param digits Number of decimal places shown.
+#' @param DT_table Logical; return a `DT` html widget (default) or the
+#'   underlying data frame.
 #'
-#' @returns Either an html widget of class `datatables` (if `DT_table = TRUE`) or the equivalent dataframe (if `DT_table = FALSE`). The latter is used when constructing a DAG with the function `to_DAG()`. Includes a `Moderator` column identifying, for each row, which moderator (if any) the reported effect is indexed by; unmoderated PIDE/TIDE/DE rows show `"-"`.
+#' @returns A `datatables` widget or a data frame with columns `Outcome`,
+#'   `Effect` (`"PIDE"`, `"TIDE"`, `"DE"` or `"TE"`), `Mediator`, `Estimate`,
+#'   `SE`, `CI`, `pval`, `pval_adj`, `Selected`, and bootstrap columns when
+#'   the fit was bootstrapped. For PIDEs, `pval` is the joint-significance
+#'   (MaxP) \eqn{p}-value, available for every pair; `SE` and `CI` (Wald) are
+#'   given for selected pairs only. For TIDEs and DEs, `pval` is the Wald
+#'   \eqn{p}-value; for TEs, the \eqn{t}-test \eqn{p}-value of the
+#'   reduced-form least-squares fit. The data frame (`DT_table = FALSE`) is
+#'   the input to [hdmvm_plot_dag()] and [hdmvm_tex_dag()].
 #'
 #' @examples
-#'\dontrun{
-#'## Load toy data
-#'data(hdmvmed_test_data)
-#'
-#'## Assign mediator/confounder/trt/outcome matrices
-#'mediators <- hdmvmed_test_data[,7:106]
-#'confounders <- hdmvmed_test_data[,107:111]
-#'trt <- hdmvmed_test_data[,1]
-#'outcomes <- hdmvmed_test_data[,2:6]
-#'
-#'## Fit the model
-#'model_fit <- bootstrap_model(mediators = mediators, confounders = confounders,
-#'                              trt = trt, outcomes = outcomes, nB = 10)
-#'
-#'## Generate summary table
-#'hdmvm_table(model_fit, p = ncol(mediators), outcomes = colnames(outcomes))
-#'}
-#'
+#' \donttest{
+#' data(hdmvmed_test_data)
+#' fit <- hdmvmed(mediators = hdmvmed_test_data[, 7:106],
+#'                confounders = hdmvmed_test_data[, 107:111],
+#'                trt = hdmvmed_test_data[, 1],
+#'                outcomes = hdmvmed_test_data[, 2:6], verbose = FALSE)
+#' hdmvm_table(fit, selected_only = TRUE)
+#' }
 #' @export
-hdmvm_table <- function(mod_boot, p, outcomes, p.adj.method = "BH", DT_table = TRUE){
-  p.adj.method <- match.arg(p.adj.method)
-
-  mod_boot$res <- as.data.frame(mod_boot$res)
-
-  bca_inter <- paste0("(",round(mod_boot$res$bca_lowerCL,4),", ",round(mod_boot$res$bca_upperCL,4),")")
-  per_inter <- paste0("(",round(mod_boot$res$per_lowerCL,4),", ",round(mod_boot$res$per_upperCL,4),")")
-
-  row_ids <- rownames(mod_boot$res)
-
-  # Response/outcome index: every row (main or moderated) ends "..._resp<k>".
-  resp_idx <- as.integer(sub(".*_resp(\\d+)$", "\\1", row_ids))
-  mod_boot$res_outcome <- outcomes[resp_idx]
-
-  # Moderator tag: bootstrap_model() names moderated-effect rows
-  # "..._MOD_<moderator>_resp<k>"; unmoderated rows have no such tag.
-  stripped_resp <- sub("_resp\\d+$", "", row_ids)              # drop "_resp<k>"
-  has_mod       <- grepl("_MOD_", stripped_resp)
-  moderator     <- ifelse(has_mod, sub(".*_MOD_", "", stripped_resp), "-")
-
-  # Estimand: mediator name for PIDE rows, or "TIDE"/"DE"; drop the moderator tag
-  # (if any) and then the "_ide" suffix used only on PIDE rows.
-  base     <- sub("_MOD_.*$", "", stripped_resp)                # e.g. "M1_ide", "TIDE", "DE"
-  estimand <- sub("_ide$", "", base)                            # "M1_ide" -> "M1"; "TIDE"/"DE" unaffected
-
-
-  pvals_adjusted <- p.adjust(mod_boot$res$boot_pval, method = p.adj.method)
-  mod_boot$res_table_df <- data.frame("Outcome" = mod_boot$res_outcome,
-                                  "Estimand" = estimand,
-                                  "Moderator" = moderator,
-                                  "Orig. Est." = round(mod_boot$res$OrigEst,4),
-                                  "Mean(boot)" = round(mod_boot$res$Mean_boot,4),
-                                  "sd(boot)" = round(mod_boot$res$boot_SE,4),
-                                  "pval" = signif(mod_boot$res$boot_pval,4),
-                                  "pval_adj" = signif(pvals_adjusted, 4),
-                                  "BC_a CI" = bca_inter,
-                                  "PBCI" = per_inter,
-                                  check.names = FALSE)
-  # mod_boot$res_table_df_print <- mod_boot$res_table_df[which(mod_boot$res_table_df$Orig..Est.!=0),]
-  mod_boot$res_table_df_print <- mod_boot$res_table_df
-
-  if(DT_table){
-    DT::datatable(mod_boot$res_table_df_print, rownames = F,
-                  colnames = c("Outcome", "Mediator/Effect", "Moderator", "Orig. Est.",
-                               "Mean(boot)", "sd(boot)", "p-value",
-                               "BCa CI", "PBCI"))
-  } else{
-    return(mod_boot$res_table_df_print)
+hdmvm_table <- function(fit, p.adj.method = "none", selected_only = FALSE, digits = 4, DT_table = TRUE){
+  if(!inherits(fit, "hdmvmed")) stop("`fit` must be an object returned by hdmvmed().")
+  p.adj.method <- match.arg(p.adj.method, stats::p.adjust.methods)
+  e <- fit$effects
+  padj <- rep(NA_real_, nrow(e))
+  for(fam in unique(e$estimand)){
+    i <- e$estimand == fam
+    padj[i] <- stats::p.adjust(e$pval[i], method = p.adj.method)
   }
+  fmt_ci <- function(lo, hi) ifelse(is.na(lo), "",
+                                    paste0("(", round(lo, digits), ", ", round(hi, digits), ")"))
+  out <- data.frame(Outcome = e$outcome, Effect = e$estimand,
+                    Mediator = ifelse(is.na(e$mediator), "-", e$mediator),
+                    Estimate = round(e$estimate, digits), SE = round(e$se, digits),
+                    CI = fmt_ci(e$lower, e$upper), pval = signif(e$pval, 4),
+                    pval_adj = signif(padj, 4),
+                    Selected = ifelse(e$estimand == "PIDE", ifelse(e$selected, "yes", "no"), "-"),
+                    stringsAsFactors = FALSE, check.names = FALSE)
+  if("boot_se" %in% names(e)){
+    out$boot_SE <- round(e$boot_se, digits)
+    out$boot_pval <- signif(e$boot_pval, 4)
+    out$perc_CI <- fmt_ci(e$perc_lower, e$perc_upper)
+    if("bca_lower" %in% names(e)) out$BCa_CI <- fmt_ci(e$bca_lower, e$bca_upper)
+  }
+  if(selected_only) out <- out[out$Effect != "PIDE" | out$Selected == "yes", , drop = FALSE]
+  rownames(out) <- NULL
+  if(!DT_table) return(out)
+  ci_lab <- sprintf("%g%% CI", 100 * fit$internals$level)
+  labs <- c("Outcome", "Effect", "Mediator", "Estimate", "SE", ci_lab, "p-value",
+            paste0("adj. p (", p.adj.method, ")"), "Selected")
+  if(ncol(out) > length(labs)){
+    extra <- c(boot_SE = "boot SE", boot_pval = "boot p", perc_CI = "percentile CI", BCa_CI = "BCa CI")
+    labs <- c(labs, extra[names(out)[(length(labs) + 1):ncol(out)]])
+  }
+  DT::datatable(out, rownames = FALSE, colnames = unname(labs))
 }

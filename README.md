@@ -1,37 +1,56 @@
-`HDMVMed` is an R package for fitting and performing inference on the high-dimensional multivariate 
-mediation model of Sun et al. (2026), developed by the authors.
-`HDMVMed` provides estimates for the causal direct effects (DEs), total indirect effects (TIDEs), and
-mediator-wise partial indirect effects (PIDEs). Bootstrap p-values as well as BCa and 
-percentile-based bootstrap confidence intervals are additionally provided following the framework of
-Sun et al. (2026). For the simulation code and OMEI application results discussed in the paper,
-please refer to the repo [https://github.com/ESunRoc/HDMVMediation](https://github.com/ESunRoc/HDMVMediation) 
-and accompanying GitHub website, [esunroc.github.io/HDMVMediation/](esunroc.github.io/HDMVMediation/).
+`HDMVMed` is an R package for causal mediation analysis with a high-dimensional set of
+candidate mediators and a set of (possibly grouped/correlated) outcomes, following
+Sun, Xiao and Wu. It estimates the direct effects (DEs), total indirect effects (TIDEs)
+and mediator-wise partial indirect effects (PIDEs) of an exposure.
 
+# Method
+
+`hdmvmed()` implements the estimator of the adaptive Supplementary Materials:
+
+1. a multivariate sparse group lasso (MSGLasso) pilot fit of the outcomes on the
+   mediators, with the exposure and confounders unpenalized and the penalties chosen by
+   EBIC (computed from least-squares refits, as in Chen and Chen, 2008);
+2. debiasing of the pilot with the nodewise lasso (exposure and confounders unpenalized
+   in the nodewise regressions; regularization parameter set at the theory rate);
+3. an adaptive MSGLasso, with weights from the debiased pilot and its penalty chosen by
+   EBIC, whose support is the selected set of mediators for each outcome.
+
+A second debiasing step, from the pilot updated with the debiased coefficients of every
+mediator selected for at least one outcome, reduces the finite-sample remainder bias, and
+the standard errors account for it. Each TIDE sums first-stage effects times debiased
+coefficients over the mediators selected for at least one outcome (or, optionally, over
+the outcome's own selected set). Inference uses Wald intervals (with the Sobel-type
+variance for the TIDE) and joint-significance (MaxP) tests for the PIDEs; the total
+effect is estimated by least squares. Cross-validated tuning and a bootstrap are
+available as options. `hdmvm_sens()` performs a sensitivity analysis for unmeasured
+mediator-outcome confounding.
+
+By default, each mediator forms one group across all outcomes. Use `outcome_groups = seq_len(q)` 
+to penalize each mediator-outcome coefficient separately.
 
 # Install
-`HDMVMed` is installable via GitHub:
-```
+
+```r
 devtools::install_github("ESunRoc/HDMVMed")
 ```
 
-Note that `HDMVMed` makes heavy usage of the `MSGLasso` package of Li et al. (2016). This package
-was removed from CRAN and therefore needs to be installed from the source files, which are available
-via the CRAN archive. This is true for `coxed` package, as well, from which we use the `bca` function. 
-Specifically, download the tarballs [`MSGLasso_2.1.tar.gz`](https://cran.r-project.org/src/contrib/Archive/MSGLasso/) and [`coxed_0.3.3.tar.gz`](https://cran.r-project.org/src/contrib/Archive/coxed/)
-from the CRAN archive and then run
-```
-# install.packages("rtools")
-install.packages(path_to_MSGLasso_2.1.tar.gz, repos = NULL, type = "source")
-install.packages(path_to_coxed_0.3.3.tar.gz, repos = NULL, type = "source")
-```
-to install the necessary packages.
+The package contains its own fast MSGLasso solver (`msglasso()`, `cv_msglasso()`), 
+for which a C++ compiler is required.
 
-
+For the simulation code and OMEI application results discussed in the paper, see
+[https://github.com/ESunRoc/HDMVMediation](https://github.com/ESunRoc/HDMVMediation).
 
 # References
 
-Li, Y., Nan, B., and Zhu, J. (2016). MSGLasso: Multivariate Sparse Group Lasso for the Multivariate Multiple Linear Regression with an Arbitrary
-Group Structure. R package version 2.1, <https://CRAN.R-project.org/package=MSGLasso>.
+Chen, J. and Chen, Z. (2008). Extended Bayesian information criteria for model selection
+with large model spaces. *Biometrika*, 95, 759–771.
 
-Sun, E., Xiao, J., and Wu, T.T. (2026). Causal Mediation Analysis for Multiple Outcomes and High-dimensional Mediators: 
-Identification, Inference, and Application. Biostatistics. Submitted.
+Li, Y., Nan, B., and Zhu, J. (2015). Multivariate sparse group lasso for the multivariate
+multiple linear regression with an arbitrary group structure. *Biometrics*, 71, 354–363.
+
+Sun, E., Xiao, J., and Wu, T. T. Causal mediation analysis for grouped outcomes and
+high-dimensional mediators: identification, inference, and application. Submitted.
+
+van de Geer, S., Bühlmann, P., Ritov, Y., and Dezeure, R. (2014). On asymptotically optimal
+confidence regions and tests for high-dimensional models. *The Annals of Statistics*, 42,
+1166–1202.

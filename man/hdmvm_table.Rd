@@ -2,44 +2,54 @@
 % Please edit documentation in R/hdmvm_table.R
 \name{hdmvm_table}
 \alias{hdmvm_table}
-\title{Summary table for HDMVMediation models}
+\title{Summary table for a HDMVMed fit}
 \usage{
-hdmvm_table(mod_boot, p, outcomes, p.adj.method = "BH", DT_table = TRUE)
+hdmvm_table(
+  fit,
+  p.adj.method = "none",
+  selected_only = FALSE,
+  digits = 4,
+  DT_table = TRUE
+)
 }
 \arguments{
-\item{mod_boot}{A list; the output from \code{\link[=bootstrap_model]{bootstrap_model()}}}
+\item{fit}{An object returned by \code{\link[=hdmvmed]{hdmvmed()}}.}
 
-\item{p}{An integer representing the number of candidate mediators}
+\item{p.adj.method}{Method for adjusting \eqn{p}-values; see
+\code{\link[stats:p.adjust]{stats::p.adjust()}}. Defaults to \code{"none"}. Adjustment is done separately
+within each family of estimands (all PIDEs; all TIDEs; all DEs; all TEs).}
 
-\item{outcomes}{A character vector with the names of each outcome}
+\item{selected_only}{Logical; show only the PIDEs of selected
+mediator-outcome pairs (TIDEs, DEs and TEs are always shown). Default
+\code{FALSE}.}
 
-\item{p.adj.method}{A character string for the p-value correction method; see \link[stats]{p.adjust}. Defaults to \code{"BH"}.}
+\item{digits}{Number of decimal places shown.}
 
-\item{DT_table}{A boolean indicating whether to return a DT table}
+\item{DT_table}{Logical; return a \code{DT} html widget (default) or the
+underlying data frame.}
 }
 \value{
-Either an html widget of class \code{datatables} (if \code{DT_table = TRUE}) or the equivalent dataframe (if \code{DT_table = FALSE}). The latter is used when constructing a DAG with the function \code{to_DAG()}. Includes a \code{Moderator} column identifying, for each row, which moderator (if any) the reported effect is indexed by; unmoderated PIDE/TIDE/DE rows show \code{"-"}.
+A \code{datatables} widget or a data frame with columns \code{Outcome},
+\code{Effect} (\code{"PIDE"}, \code{"TIDE"}, \code{"DE"} or \code{"TE"}), \code{Mediator}, \code{Estimate},
+\code{SE}, \code{CI}, \code{pval}, \code{pval_adj}, \code{Selected}, and bootstrap columns when
+the fit was bootstrapped. For PIDEs, \code{pval} is the joint-significance
+(MaxP) \eqn{p}-value, available for every pair; \code{SE} and \code{CI} (Wald) are
+given for selected pairs only. For TIDEs and DEs, \code{pval} is the Wald
+\eqn{p}-value; for TEs, the \eqn{t}-test \eqn{p}-value of the
+reduced-form least-squares fit. The data frame (\code{DT_table = FALSE}) is
+the input to \code{\link[=hdmvm_plot_dag]{hdmvm_plot_dag()}} and \code{\link[=hdmvm_tex_dag]{hdmvm_tex_dag()}}.
 }
 \description{
-\code{hdmvm_table()} converts the matrix output of the main \code{\link[=bootstrap_model]{bootstrap_model()}} function into a searchable/filterable html table using the \code{DT} package.
+\code{hdmvm_table()} turns the \code{effects} of a \code{\link[=hdmvmed]{hdmvmed()}} fit into a
+searchable html table (via \code{DT}) or a data frame.
 }
 \examples{
-\dontrun{
-## Load toy data
+\donttest{
 data(hdmvmed_test_data)
-
-## Assign mediator/confounder/trt/outcome matrices
-mediators <- hdmvmed_test_data[,7:106]
-confounders <- hdmvmed_test_data[,107:111]
-trt <- hdmvmed_test_data[,1]
-outcomes <- hdmvmed_test_data[,2:6]
-
-## Fit the model
-model_fit <- bootstrap_model(mediators = mediators, confounders = confounders,
-                             trt = trt, outcomes = outcomes, nB = 10)
-
-## Generate summary table
-hdmvm_table(model_fit, p = ncol(mediators), outcomes = colnames(outcomes))
+fit <- hdmvmed(mediators = hdmvmed_test_data[, 7:106],
+               confounders = hdmvmed_test_data[, 107:111],
+               trt = hdmvmed_test_data[, 1],
+               outcomes = hdmvmed_test_data[, 2:6], verbose = FALSE)
+hdmvm_table(fit, selected_only = TRUE)
 }
-
 }

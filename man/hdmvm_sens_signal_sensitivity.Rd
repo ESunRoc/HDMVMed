@@ -2,22 +2,24 @@
 % Please edit documentation in R/sensitivity_analysis.R
 \name{hdmvm_sens_signal_sensitivity}
 \alias{hdmvm_sens_signal_sensitivity}
-\title{Vary the minimum-signal constant}
+\title{Vary the constant of the reference threshold}
 \usage{
 hdmvm_sens_signal_sensitivity(fit, c_grid = c(0.25, 0.5, 1, 2, 4), ...)
 }
 \arguments{
-\item{fit}{The list returned by \code{\link[=bootstrap_model]{bootstrap_model()}}.}
+\item{fit}{An object returned by \code{\link[=hdmvmed]{hdmvmed()}}.}
 
-\item{c_grid}{Values of the constant to try.}
+\item{c_grid}{Values of the constant.}
 
 \item{...}{Passed to \code{\link[=hdmvm_sens]{hdmvm_sens()}}.}
 }
 \value{
-A data frame with columns \code{c}, \code{theta_n}, \code{RV_erode}, \code{RV_spurious}.
+A data frame with columns \code{c}, \code{threshold_t} (the threshold on
+the \eqn{|t|} scale), \code{RV_erode} and \code{RV_spurious}.
 }
 \description{
-The threshold \eqn{\theta_n = c\sqrt{s\log(pq)/n}} specifies an order of magnitude, not a constant.
-\code{hdmvm_sens_signal_sensitivity()} recomputes the selection robustness values across a grid of \eqn{c}
-so the report does not rest on an arbitrary choice.
+The reference threshold \eqn{\theta_{jk}=c_\theta\,\mathrm{se}_{jk}\sqrt{2L_n}}
+of the selection robustness values fixes an order of magnitude, not a
+constant. \code{hdmvm_sens_signal_sensitivity()} recomputes the selection
+robustness values over a grid of \eqn{c_\theta}.
 }

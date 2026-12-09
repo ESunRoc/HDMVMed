@@ -2,57 +2,47 @@
 % Please edit documentation in R/hdmvm_tex_dag.R
 \name{hdmvm_tex_dag}
 \alias{hdmvm_tex_dag}
-\title{Generate a tikz-cd DAG}
+\title{Generate a tikz-cd DAG of the significant mediation pathways}
 \usage{
 hdmvm_tex_dag(
-  mod_boot_summ,
-  p,
-  q,
+  tab,
   trt_name = "trt",
   alpha = 0.1,
-  use_adj = TRUE
+  use_adj = TRUE,
+  selected_only = TRUE,
+  include_de = TRUE
 )
 }
 \arguments{
-\item{mod_boot_summ}{A data frame; the output from \code{\link[=hdmvm_table]{hdmvm_table()}} with \code{DT_table = FALSE}.}
+\item{tab}{A data frame: the output of \code{\link[=hdmvm_table]{hdmvm_table()}} with \code{DT_table = FALSE}.}
 
-\item{p}{An integer denoting the number of candidate mediators i.e., \code{ncol(mediators)}.}
+\item{trt_name}{Label for the exposure node. Default \code{"trt"}.}
 
-\item{q}{An integer denoting the number of outcomes i.e., \code{ncol(outcomes)}.}
+\item{alpha}{Significance threshold for including a pathway. Default 0.1.}
 
-\item{trt_name}{A character vector denoting the name of the treatment/exposure. By default, "trt" is used as a placeholder.}
+\item{use_adj}{Logical; use the adjusted \eqn{p}-values (default \code{TRUE}).}
 
-\item{alpha}{A numeric between 0 and 1 denoting the nominal significance threshold for inclusion in the DAG. By default, 0.1 is used.}
+\item{selected_only}{Logical; draw a mediator-outcome edge only if the pair
+was also selected by the adaptive MSGLasso. Default \code{TRUE}.}
 
-\item{use_adj}{A Boolean indicating whether to use the adjusted p-values; see \code{\link[=hdmvm_table]{hdmvm_table()}}.}
+\item{include_de}{Logical; add dashed exposure-to-outcome arrows for
+significant direct effects. Default \code{TRUE}.}
 }
 \value{
-A text string that, when passed through \code{cat()}, returns the \code{tikz-cd} code for the selected DAG.
+A character string; print it with \code{cat()}.
 }
 \description{
-\code{hdmvm_tex_dag} generates a \code{tikz-cd} DAG using the syntax of the \code{tikz-cd} LaTeX package.
+\code{hdmvm_tex_dag()} writes \code{tikz-cd} code for the graph drawn by
+\code{\link[=hdmvm_plot_dag]{hdmvm_plot_dag()}}: the exposure, the mediators with a significant PIDE,
+the outcomes they affect and, optionally, significant direct effects.
 }
 \examples{
-\dontrun{
-## Load toy data
+\donttest{
 data(hdmvmed_test_data)
-
-## Assign mediator/confounder/trt/outcome matrices
-mediators <- hdmvmed_test_data[,7:106]
-confounders <- hdmvmed_test_data[,107:111]
-trt <- hdmvmed_test_data[,1]
-outcomes <- hdmvmed_test_data[,2:6]
-
-## Fit the model
-model_fit <- bootstrap_model(mediators = mediators, confounders = confounders,
-                             trt = trt, outcomes = outcomes, nB = 10)
-
-## Generate summary table
-model_df <- hdmvm_table(model_fit, p = ncol(mediators),
-                        outcomes = colnames(outcomes), DT_table = FALSE)
-
-## Generate tikz-cd code
-cat(hdmvm_tex_dag(model_df, p = ncol(mediators), q = ncol(outcomes)))
+fit <- hdmvmed(mediators = hdmvmed_test_data[, 7:106],
+               confounders = hdmvmed_test_data[, 107:111],
+               trt = hdmvmed_test_data[, 1],
+               outcomes = hdmvmed_test_data[, 2:6], verbose = FALSE)
+cat(hdmvm_tex_dag(hdmvm_table(fit, DT_table = FALSE)))
 }
-
 }

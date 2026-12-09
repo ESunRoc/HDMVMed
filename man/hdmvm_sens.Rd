@@ -6,121 +6,167 @@
 \usage{
 hdmvm_sens(
   fit,
-  mediators = NULL,
-  trt = NULL,
-  ci_type = c("bca", "percentile"),
-  level = 0.95,
   Q_method = c("both", "plugin", "crossfit"),
+  de_Q = c("full", "selected"),
+  ci_type = c("wald", "percentile", "basic", "bca"),
   signal_const = 1,
   sel_quantile = 0.1,
-  report_only = TRUE,
+  report_only = FALSE,
   crossfit_folds = 5,
   seed = 823543
 )
 }
 \arguments{
-\item{fit}{The list returned by \code{\link[=bootstrap_model]{bootstrap_model()}}, with elements \code{res} and
-\code{internals}.}
+\item{fit}{An object returned by \code{\link[=hdmvmed]{hdmvmed()}}.}
 
-\item{mediators, trt}{Optional overrides for the mediator matrix and exposure vector.
-\code{\link[=bootstrap_model]{bootstrap_model()}} retains both in \code{internals}, so these are normally left \code{NULL}
-and taken from the fit; supply them only to compute \eqn{Q} on data other than that
-used for the fit.}
+\item{Q_method}{How to estimate the full design scalar
+\eqn{Q=\alpha\Sigma_M^{-1}\alpha^\top} used for the DE: \code{"both"}
+(default; the larger of the two estimates), \code{"plugin"}, or \code{"crossfit"}.
+See Details.}
 
-\item{ci_type}{Which reported interval to use, \code{"bca"} (default) or \code{"percentile"}.}
+\item{de_Q}{Design scalar for the DE: \code{"full"} (default) or
+\code{"selected"} (\eqn{Q_{\hat T_k}}, the same as for the TIDE). See Details.}
 
-\item{level}{Confidence level of the reported intervals; defaults to 0.95.}
+\item{ci_type}{Which intervals to use: \code{"wald"} (default), or, if the fit
+was bootstrapped, \code{"percentile"}, \code{"basic"} or \code{"bca"}.}
 
-\item{Q_method}{Method for estimating the design scalar \eqn{Q = \alpha\Sigma_M^{-1}\alpha^\top}.
-Options are \code{"plugin"}, \code{"crossfit"}, or \code{"both"}; defaults to \code{"both"}. See details.}
+\item{signal_const}{The constant \eqn{c_\theta} in the reference threshold
+\eqn{\theta_{jk}=c_\theta\,\mathrm{se}_{jk}\sqrt{2L_n}} of the selection
+robustness values; defaults to 1. Vary it with
+\code{\link[=hdmvm_sens_signal_sensitivity]{hdmvm_sens_signal_sensitivity()}}.}
 
-\item{signal_const}{A minimum-signal threshold  \eqn{\theta_n = c\sqrt{s\log(pq)/n}};
-defaults to 1. This should be varied as part of any report; see \code{\link[=hdmvm_sens_signal_sensitivity]{hdmvm_sens_signal_sensitivity()}}.}
+\item{sel_quantile}{Lower quantile reported alongside the minima of the
+selection robustness values.}
 
-\item{report_only}{A Boolean. If \code{TRUE} (the default), the erosion robustness values are
-computed over \emph{reported findings} -- pairs that are both selected and whose interval
-excludes zero -- rather than over every selected pair. Restricting in this way matters
-whenever the penalty is loose: a selected set dominated by pairs with
-\eqn{|\hat\phi^d| < \theta_n} drives both the minimum and any low quantile to zero, so
-the unrestricted statistic reports the fragility of coefficients no analyst would
-present. The unrestricted values are returned alongside as \code{RV_erode_all}.}
+\item{report_only}{Logical. If \code{FALSE} (the default), the erosion
+robustness value is the minimum over all selected pairs, as defined in
+the paper. If \code{TRUE}, it is computed only over reported findings:
+selected pairs whose PIDE interval excludes zero.}
 
-\item{crossfit_folds}{Number of folds for the cross-fitted \eqn{R^2_{A\sim M}}.}
+\item{crossfit_folds}{Number of folds for the cross-fitted \eqn{Q}.}
 
-\item{seed}{Seed for the cross-fitting split.}
+\item{seed}{Seed for the cross-fitting split (the global random number
+stream is restored afterwards).}
 }
 \value{
-An object of class \code{hdmvm_sens} with components:
+An object of class \code{"hdmvm_sens"} with components
 \itemize{
-\item \code{tide}, \code{de} -- data frames of robustness values per outcome;
-\item \code{pide} -- data frame of robustness values per mediator-outcome pair;
-\item \code{selection} -- the erosion and spurious-selection robustness values;
-\item \code{benchmark} -- sensitivity parameters implied by each measured confounder;
-\item \code{Q}, \code{R2_AM} -- the design scalar and the exposure-prediction \eqn{R^2};
-\item \code{meta} -- dimensions, thresholds, and settings.
+\item \code{tide}, \code{de}: data frames, one row per outcome, with the estimate,
+interval, design scalar \code{Q}, bias scale \code{vartheta}, robustness value \code{RV}
+and its \code{reading};
+\item \code{pide}: the same for the selected mediator-outcome pairs;
+\item \code{coef}: robustness values of the debiased coefficients
+\eqn{\check\phi^d_{jk}} for the selected pairs;
+\item \code{selection}: the erosion and spurious-selection robustness values;
+\item \code{benchmark}: the sensitivity parameters implied by each measured
+confounder;
+\item \code{Q}: the design scalars; \code{meta}: settings and quantities used by the
+other functions.
 }
 }
 \description{
-\code{hdmvm_sens()} performs a full sensitivity analysis for a fit \code{\link[=bootstrap_model]{bootstrap_model()}}.
-It returns robustness values for every reported estimand, the selection robustness
-values, and the benchmark values implied by the measured confounders.
+\code{hdmvm_sens()} computes robustness values for every reported estimand of a
+\code{\link[=hdmvmed]{hdmvmed()}} fit, robustness values for the selected set of mediators, and
+benchmarks implied by the measured confounders.
 }
 \details{
-\strong{The sensitivity parameters.} A hypothesized unmeasured confounder \eqn{Z},
-characterized by two bounded numbers: \eqn{R^2_M}, the population \eqn{R^2} from
-regressing \eqn{Z} on the mediator residuals, shared across outcomes; and
-\eqn{R^2_Y(k)}, the fraction of outcome-\eqn{k} residual variance attributable to
-\eqn{Z}. When \eqn{p=q=1} these collapse to the residual correlation of Imai and
-Yamamoto (2013) by \eqn{\rho = \pm\sqrt{R^2_MR^2_Y}}.
+\strong{Sensitivity parameters.} A scalar unmeasured confounder \eqn{U} enters
+the mediator and outcome errors. \eqn{R^2_M} is the \eqn{R^2} of \eqn{U} on
+the mediator errors (shared across outcomes); \eqn{R^2_Y(k)} is the share of
+the outcome-\eqn{k} error variance due to \eqn{U}; and
+\eqn{\rho_k=\sqrt{R^2_MR^2_Y(k)}}. With \eqn{p=q=1}, \eqn{\rho} is the
+residual correlation of Imai and Yamamoto (2013).
 
-\strong{Robustness values.} Reported on the symmetric scale \eqn{R^2_M = R^2_Y = RV}.
-For an estimand with reported interval \eqn{[L,U]} and worst-case bias
-\eqn{\kappa\sqrt{R^2_MR^2_Y}}, the robustness value is
-\eqn{\min\{\min(|L|,|U|)/\kappa,\,1\}}. A value of 1 implies that no
-confounder of the assumed form can overturn the finding. For individual coefficients,
-this reduces to \eqn{(|t|-z)/\sqrt n}, free of any matrix quantity.
+\strong{Worst-case bias.} For a linear combination \eqn{c\,\phi_{\cdot k}} of the
+mediator coefficients, the bias is at most \eqn{\vartheta\,g(\rho_k)} with
+\eqn{g(\rho)=\rho/\sqrt{1-\rho^2}} and
+\eqn{\vartheta=\tilde\sigma_k\sqrt{c\Sigma_M^{-1}c^\top}}, where \eqn{\tilde\sigma_k}
+is the observed residual standard deviation. The bound is attained by a confounder
+whose mediator loadings are proportional to \eqn{c}. The total effect (\code{"TE"} rows
+of the fit) is invariant to this kind of confounding and therefore has no
+robustness value; a mediator-outcome confounder of the postulated form
+shifts the TIDE and the DE by equal and opposite amounts.
 
-\strong{The design scalar.} \eqn{Q=R^2_{A\sim M}/[\sigma_A^2(1-R^2_{A\sim M})]} governs the
-worst-case bias in every bound. A design in which the mediators nearly determine
-the exposure is intrinsically fragile. The plug-in estimator \eqn{\hat\alpha\hat\Theta_M\hat\alpha^\top}
-is upward biased (conservative) because \eqn{\hat\alpha} is dense; the cross-fitted estimator is
-downward biased (anti-conservative) through regularization shrinkage. \code{Q_method = "both"}, the default,
-takes the larger. The cross-fitted estimator is available without further input, at the cost of one cross-validated
-lasso fit per fold. Use \code{Q_method = "plugin"} where that cost matters.
+\strong{Robustness values.} For an interval \eqn{[l,u]} and
+\eqn{d=\min(|l|,|u|)}, \eqn{\mathrm{RV}=g^{-1}(d/\vartheta)} with
+\eqn{g^{-1}(x)=x/\sqrt{1+x^2}}. If the interval excludes zero, RV is the
+smallest \eqn{\rho} at which the bias-adjusted interval reaches zero
+(robustness of significance); if it covers zero, RV is the smallest
+\eqn{\rho} at which a confounder of the appropriate sign could move it to
+exclude zero (robustness of non-significance). On the symmetric scale
+\eqn{R^2_M=R^2_Y(k)=R^2}, RV is the common \eqn{R^2}. RV is always below 1.
+For a coefficient with \eqn{t}-statistic \eqn{t_{jk}},
+\eqn{\mathrm{RV}_{jk}=g^{-1}(||t_{jk}|-z_{1-a/2}|/\sqrt n)}.
 
-Moderated mediation is not (presently) supported: the bias formulas are derived for the
-unmoderated model.
+\strong{Design scalars.} For the TIDE, the estimator sums over the mediators in
+its TIDE set \eqn{\hat T_k} (\code{fit$tide_set}; the selected set
+\eqn{\hat S_k} when the fit used \code{tide_set = "selected"}), so
+\eqn{\vartheta=\tilde\sigma_k\sqrt{\hat Q_{\hat T_k}}} with
+\eqn{\hat Q_T=\hat\alpha_T\hat\Theta_{TT}\hat\alpha_T^\top}.
+For the DE, the bound is with the full \eqn{Q=\alpha\Sigma_M^{-1}\alpha^\top},
+because the pseudo-true exposure coefficient is \eqn{\tau_k-\alpha h_k}, which
+involves every mediator. The plug-in \eqn{\hat\alpha\hat\Theta_{MM}\hat\alpha^\top}
+is biased upward  (by about \eqn{p/(n\hat\sigma^2_{A|Z})}, because every
+\eqn{\hat\alpha_j} is noisy), and so conservative; the cross-fitted
+\eqn{R^2_{A\sim M}/[\sigma^2_{A|Z}(1-R^2_{A\sim M})]}, with \eqn{R^2_{A\sim M}}
+the cross-fitted lasso \eqn{R^2} of the exposure on the mediators given
+the confounders, is biased downward by shrinkage. \code{Q_method = "both"}
+takes the larger.
+
+\strong{Using \eqn{Q_{\hat T_k}} for the DE} (\code{de_Q = "selected"}) changes what
+the bound covers. The DE bias is
+\eqn{-\alpha h_k=-\alpha_{T_k}h_{T_k,k}-\alpha_{T_k^c}h_{T_k^c,k}},
+and \eqn{Q_{T_k}} accounts only for the first term. The second term is
+negligible only under a local-confounding condition, that is, when the
+confounder's effect on the mediators outside the set is small. Otherwise the
+bound can be too small or too large: \eqn{Q_T} may be larger or smaller than
+\eqn{Q}. With the selected scalar the TIDE and DE bounds are equal and opposite,
+but the estimated total effect \eqn{\hat\delta_k+\hat\zeta_k} is then not
+invariant to confounding: under confounding it is biased by
+\eqn{-\alpha_{T_k^c}h_{T_k^c,k}}. The full scalar keeps the DE bound valid
+without that condition, at the price of a noisier estimate of \eqn{Q}.
+
+\strong{Selection.} With the reference threshold
+\eqn{\theta_{jk}=c_\theta\,\mathrm{se}_{jk}\sqrt{2L_n}},
+\eqn{L_n=\log(p_nq)} and \eqn{p_n=p+1+\ell}, \eqn{\mathrm{RV}_{\rm erode}}
+is the smallest RV over the selected pairs of a confounder that pushes
+\eqn{|\check\phi^d_{jk}|} below \eqn{\theta_{jk}}, and
+\eqn{\mathrm{RV}_{\rm spur}} the smallest over the unselected pairs of one
+that pushes it above. The threshold is a reporting device only: selection
+is by the adaptive fit. Both values are therefore descriptive: the
+adaptive fit's decision for a pair depends on the whole fit, so they
+neither bound nor are bounded by the confounding needed to change the
+selected set, and \eqn{\mathrm{RV}_{\rm spur}=0} whenever an unselected
+pair already exceeds the threshold. Vary \eqn{c_\theta} with
+\code{\link[=hdmvm_sens_signal_sensitivity]{hdmvm_sens_signal_sensitivity()}}.
+
+\strong{Benchmarks.} For each measured confounder \eqn{Z_r}, the part of \eqn{Z_r}
+not explained by the exposure and the other confounders, with variance
+\eqn{\sigma_r^2=\mathrm{Var}_L(Z_r\mid A,Z_{-r})}, implies
+\eqn{R^{2,(r)}_M} and \eqn{R^{2,(r)}_Y(k)}.
 }
 \examples{
-\dontrun{
+\donttest{
 data(hdmvmed_test_data)
-fit <- bootstrap_model(mediators = hdmvmed_test_data[, 7:106],
-                       confounders = hdmvmed_test_data[, 107:111],
-                       trt = hdmvmed_test_data[, 1],
-                       outcomes = hdmvmed_test_data[, 2:6], nB = 500)
-s <- hdmvm_sens(fit) # mediators/trt taken from fit$internals
-s                    # print method: headline table
-plot(s, outcome = 1) # contour plot in the (R2_M, R2_Y) plane
+fit <- hdmvmed(mediators = hdmvmed_test_data[, 7:106],
+               confounders = hdmvmed_test_data[, 107:111],
+               trt = hdmvmed_test_data[, 1],
+               outcomes = hdmvmed_test_data[, 2:6], verbose = FALSE)
+s <- hdmvm_sens(fit)
+s
+plot(s, outcome = 1)
 }
 
 }
 \references{
-{
-Cinelli, C. and Hazlett, C. (2020). Making Sense of Sensitivity: Extending Omitted
-Variable Bias. \emph{JRSS-B}, \bold{82}(1), 39-67.
-}
+Cinelli, C. and Hazlett, C. (2020). Making sense of sensitivity: extending
+omitted variable bias. \emph{JRSS-B}, \bold{82}(1), 39--67.
 
-{
-Imai, K., Keele, L., and Yamamoto, T. (2010). Identification, Inference and
-Sensitivity Analysis for Causal Mediation Effects. \emph{Statistical Science},
-\bold{25}(1), 51-71.
-}
-
-{
-Sun, E., Xiao, J., and Wu, T. T. (2026). Causal Mediation Analysis for Multiple
-Outcomes and High-dimensional Mediators. \emph{Biostatistics}, under review.
-}
+Imai, K. and Yamamoto, T. (2013). Identification and sensitivity analysis
+for multiple causal mechanisms: revisiting evidence from framing
+experiments. \emph{Political Analysis}, \bold{21}, 141--171.
 }
 \seealso{
-\code{\link[=hdmvm_sens_bias]{hdmvm_sens_bias()}}, \code{\link[=hdmvm_sens_signal_sensitivity]{hdmvm_sens_signal_sensitivity()}}
+\code{\link[=hdmvm_sens_bias]{hdmvm_sens_bias()}}, \code{\link[=hdmvm_sens_feasible]{hdmvm_sens_feasible()}},
+\code{\link[=hdmvm_sens_signal_sensitivity]{hdmvm_sens_signal_sensitivity()}}, \code{\link[=hdmvm_sens_r2_convert]{hdmvm_sens_r2_convert()}}
 }

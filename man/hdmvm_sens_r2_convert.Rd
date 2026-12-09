@@ -9,34 +9,27 @@ hdmvm_sens_r2_convert(R2, R2_M, to = c("partial", "marginal"))
 \arguments{
 \item{R2}{Numeric in \eqn{[0,1]}: the value to convert.}
 
-\item{R2_M}{Numeric in \eqn{[0,1)}: the mediator-side sensitivity parameter.}
+\item{R2_M}{Numeric in \eqn{[0,1)}: the mediator-side parameter.}
 
-\item{to}{Either \code{"partial"} (the default; treats \code{R2} as marginal) or \code{"marginal"}
-(treats \code{R2} as partial).}
+\item{to}{\code{"partial"} (default; \code{R2} is marginal) or \code{"marginal"} (\code{R2} is
+partial).}
 }
 \value{
-A numeric of the same length as \code{R2}.
+A numeric vector of the same length as \code{R2}.
 }
 \description{
-The outcome-side parameter of this framework, \eqn{R^2_Y(k)}, is the \emph{marginal}
-association of the confounder with the outcome residual --- the convention of Imai,
-Keele, and Yamamoto (2010). Cinelli and Hazlett (2020) instead use the \emph{partial}
-association given the included regressors, which here means conditioning on the
-mediators. The two differ whenever \eqn{R^2_M>0}, since the confounder is correlated
-with the mediators. \code{hdmvm_sens_r2_convert()} provides a map between the two.
+The outcome-side parameter here, \eqn{R^2_Y(k)}, is the \emph{marginal} share of
+the outcome error variance due to the confounder, as in Imai, Keele and
+Yamamoto (2010). Cinelli and Hazlett (2020) use the \emph{partial} association
+given the included regressors, here the mediators. \code{hdmvm_sens_r2_convert()}
+maps between the two.
 }
 \details{
-The relationship is
-\deqn{R^{2,\mathrm{par}}_Y(k) = \frac{R^2_Y(k)\,(1-R^2_M)}{1-R^2_Y(k)\,R^2_M},}
-which is monotone in \eqn{R^2_Y(k)} and satisfies
-\eqn{R^{2,\mathrm{par}}_Y(k)\le R^2_Y(k)}, with equality iff
-\eqn{R^2_M = 0}. Either parameterization may be elicited provided the choice is stated.
+\deqn{R^{2,\mathrm{par}}_Y(k)=\frac{R^2_Y(k)\,(1-R^2_M)}{1-R^2_Y(k)\,R^2_M},}
+which is increasing in \eqn{R^2_Y(k)}, never exceeds it, and equals it iff
+\eqn{R^2_M=0}.
 }
 \examples{
 hdmvm_sens_r2_convert(0.20, R2_M = 0.30)                  # marginal -> partial
 hdmvm_sens_r2_convert(0.20, R2_M = 0.30, to = "marginal") # and back
-
-}
-\seealso{
-\code{\link[=hdmvm_sens]{hdmvm_sens()}}
 }

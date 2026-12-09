@@ -1,13 +1,24 @@
 Package: HDMVMed
-Title: High-dimensional Multivariate Causal Mediation Model
-Version: 0.2.0
-Authors@R: 
+Title: High-Dimensional Multivariate Causal Mediation Analysis
+Version: 0.6.0
+Authors@R:
     person("Eli", "Sun", , "eli_sun@urmc.rochester.edu", role = c("aut", "cre"))
-Description: Estimate the direct and indirect mediation effects with a set of high-dimensional mediators on a set of correlated, possibly high-dimensional, outcomes. Sun, E., Xiao, J., and Wu, T.T. (2025). Causal Mediation Analysis 	for Multiple Outcomes and High-dimensional Mediators: Identification, Inference, and Application. (Biometrics: 		In review).
-License: GPL (>=2)
+Description: Estimates and performs inference on the direct and indirect
+    effects of an exposure acting through a set of high-dimensional mediators
+    on a set of possibly grouped, correlated outcomes. Mediators are selected
+    by an adaptive multivariate sparse group lasso whose weights come from a
+    debiased pilot fit; indirect and direct effects are estimated from debiased
+    coefficients, each total indirect effect over the mediators selected for
+    at least one outcome, with Wald intervals and joint-significance tests; total
+    effects are estimated by least squares. Includes a fast multivariate sparse group 
+    lasso solver and a sensitivity analysis for unmeasured mediator-outcome confounding. 
+License: GPL (>= 2)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Depends: R (>= 3.5)
-Imports: DT, MSGLasso, broom, coxed, doParallel, foreach, glmnet, igraph
+Imports: Rcpp, Matrix, DT, igraph, parallel, stats, graphics, grDevices, utils
+LinkingTo: Rcpp
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
 LazyData: true
+Config/roxygen2/version: 8.1.2

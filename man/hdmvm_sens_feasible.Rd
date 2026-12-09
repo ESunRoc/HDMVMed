@@ -2,55 +2,43 @@
 % Please edit documentation in R/sensitivity_analysis.R
 \name{hdmvm_sens_feasible}
 \alias{hdmvm_sens_feasible}
-\title{Check joint attainability of outcome-side sensitivity parameters}
+\title{Check whether outcome-side sensitivity parameters are jointly attainable}
 \usage{
-hdmvm_sens_feasible(s, R2_Y, signs = NULL)
+hdmvm_sens_feasible(s, R2_Y, R2_M = 0, signs = NULL)
 }
 \arguments{
 \item{s}{An \code{hdmvm_sens} object.}
 
-\item{R2_Y}{Numeric vector of length \eqn{q} (or a scalar, recycled) of proposed outcome-side sensitivity parameters.}
+\item{R2_Y}{A vector of length \eqn{q} (or a number, recycled).}
 
-\item{signs}{Optional \eqn{\pm1} vector giving the signs of the outcome loadings. When
-\code{NULL} (the default) the adversarial sign pattern is used, i.e. the one making the
-configuration hardest to realize, which is the conservative choice for a worst-case
-report. Searching all \eqn{2^q} patterns is done exactly for \eqn{q\le 20}.}
+\item{R2_M}{The mediator-side parameter, in \eqn{[0,1)}. Defaults to 0.}
+
+\item{signs}{Optional \eqn{\pm1} vector of signs of the outcome loadings.
+If \code{NULL}, the sign pattern that makes the configuration hardest to
+attain is used (searched exactly for \eqn{q\le20}).}
 }
 \value{
-A list with \code{statistic} (the quadratic form \eqn{v^\top C_Y^{-1}v}),
-\code{feasible} (\code{TRUE} when the statistic is at most 1), \code{max_scaling} (the largest
-factor by which \code{R2_Y} could be multiplied and remain attainable),
-\code{max_common_R2} (the largest value attainable simultaneously at every outcome), and
-\code{signs} (the pattern used).
+A list with \code{statistic}, \code{feasible} (statistic at most 1),
+\code{max_scaling} (the largest factor by which \code{R2_Y} can be multiplied and
+remain attainable), \code{max_common_R2} (the largest common \eqn{R^2_Y}
+attainable at every outcome), and \code{signs}.
 }
 \description{
-Each \eqn{R^2_Y(k)} in \eqn{[0,1]} \emph{marginally}, but a vector with entry-wise bounds
-may not be realizable by any single confounder. The requirement that actually determines
-feasibility is that the outcome covariance \eqn{\Sigma_{e_Y} = \Sigma_Y - \lambda_Y^\top\lambda_Y} be psd;
-the marginal bounds are its diagonal consequences and are strictly weaker.
-\code{hdmvm_sens_feasible()} evaluates the exact condition.
+Each \eqn{R^2_Y(k)} may lie anywhere in \eqn{[0,1]} on its own, but a
+vector of them, together with \eqn{R^2_M}, may not be produced by any
+single confounder consistent with the observed data. \code{hdmvm_sens_feasible()}
+checks the exact condition.
 }
 \details{
-Writing \eqn{C_Y} for the residual outcome correlation matrix and
-\eqn{v_k = \pm\sqrt{R^2_Y(k)}}, feasibility is exactly \eqn{v^\top C_Y^{-1}v\le1}.
-For uncorrelated outcomes this reads \eqn{\sum_kR^2_Y(k)\le1}: a single confounder has a fixed
-"budget" to spread across outcomes and cannot be maximally damaging everywhere at once.
-Correlation relaxes the budget, and as outcomes become perfectly correlated the condition returns
-to the single-outcome bound, since perfectly correlated outcomes are effectively one outcome.
-
-Per-outcome robustness values remain individually valid whatever this function
-reports as each is a correct statement about confounding of that outcome. What an
-infeasible verdict means is that the \emph{vector} describes a scenario no single confounder
-can produce, and so is jointly over-pessimistic if presented as one narrative.
-}
-\examples{
-\dontrun{
-s <- hdmvm_sens(fit)
-## are the reported per-outcome robustness values jointly attainable?
-hdmvm_sens_feasible(s, s$tide$RV^2)
-}
-
-}
-\seealso{
-\code{\link[=hdmvm_sens]{hdmvm_sens()}}
+A single confounder with outcome loadings \eqn{\mu_Y} reproduces
+the observed residual covariance \eqn{\Sigma^\circ} of the outcomes if and
+only if \eqn{\Sigma_{e_Y}=\Sigma^\circ-(1-R^2_M)\mu_Y^\top\mu_Y\succeq0}.
+With \eqn{C^\circ} the correlation matrix of \eqn{\Sigma^\circ} and
+\eqn{w_k=\pm\sqrt{R^2_Y(k)/(1-R^2_MR^2_Y(k))}}, this is
+\deqn{(1-R^2_M)\,w^\top C^{\circ-1}w\le1.}
+For uncorrelated outcomes and \eqn{R^2_M=0} it reads
+\eqn{\sum_kR^2_Y(k)\le1}. The check concerns the existence of one
+confounder model with these parameters; whether the worst-case bounds for
+several outcomes can be attained by one confounder simultaneously is not
+characterized.
 }

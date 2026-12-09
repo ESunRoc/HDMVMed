@@ -2,27 +2,31 @@
 % Please edit documentation in R/sensitivity_analysis.R
 \name{hdmvm_sens_bias}
 \alias{hdmvm_sens_bias}
-\title{Worst-case bias at specified sensitivity parameters}
+\title{Worst-case bias at given sensitivity parameters}
 \usage{
 hdmvm_sens_bias(s, R2_M, R2_Y)
 }
 \arguments{
 \item{s}{An \code{hdmvm_sens} object.}
 
-\item{R2_M, R2_Y}{Numerics in \eqn{[0,1]}. \code{R2_Y} may be a scalar (recycled) or a
-vector of length \eqn{q}.}
+\item{R2_M}{A number in \eqn{[0,1]}.}
+
+\item{R2_Y}{A number in \eqn{[0,1]} or a vector of length \eqn{q}.}
 }
 \value{
-A list with \code{tide}, \code{de} (length \eqn{q}) and, when available, \code{pide}
-(\eqn{p\times q}) worst-case absolute biases.
+A list with \code{tide} and \code{de} (length \eqn{q}; the DE bound is
+reported with the opposite sign) and \code{pide} (\eqn{p\times q}).
 }
 \description{
-\code{hdmvm_sens_bias()} returns the largest bias any confounder with the stated
-associations could induce, for each estimand.
+\code{hdmvm_sens_bias()} returns the largest absolute bias that a confounder
+with the stated associations could induce in each estimand:
+\eqn{\vartheta\,g(\rho_k)}, with \eqn{\rho_k=\sqrt{R^2_MR^2_Y(k)}} and
+\eqn{g(\rho)=\rho/\sqrt{1-\rho^2}}.
 }
 \details{
-These are the worst-case bounds attained at \eqn{\lambda_M\propto\alpha}
-for the TIDE and \eqn{\lambda_M\propto e_j} for individual coefficients.
-The DE bound equals the TIDE bound with opposite sign, since confounding reallocates effect
-between the channels without altering the total effect.
+The TIDE bound uses \eqn{Q_{\hat T_k}}, over the mediators in the
+TIDE sum, and the DE bound the design scalar chosen in \code{\link[=hdmvm_sens]{hdmvm_sens()}}.
+The bounds are attained by a confounder whose mediator loadings are
+proportional to \eqn{\hat\alpha^{(\hat T_k)}} (TIDE), \eqn{\hat\alpha}
+(DE) or \eqn{e_j} (PIDE \eqn{j}). The total effect is unaffected.
 }
