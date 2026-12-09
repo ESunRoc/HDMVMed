@@ -8,7 +8,7 @@ and mediator-wise partial indirect effects (PIDEs) of an exposure.
 `hdmvmed()` implements the estimator of the adaptive Supplementary Materials:
 
 1. a multivariate sparse group lasso (MSGLasso) pilot fit of the outcomes on the
-   mediators, with the exposure and confounders unpenalized and the penalties chosen by
+   mediators, with the exposure and confounders unpenalized, and the penalties chosen by
    EBIC (computed from least-squares refits, as in Chen and Chen, 2008);
 2. debiasing of the pilot with the nodewise lasso (exposure and confounders unpenalized
    in the nodewise regressions; regularization parameter set at the theory rate);
@@ -17,7 +17,7 @@ and mediator-wise partial indirect effects (PIDEs) of an exposure.
 
 A second debiasing step, from the pilot updated with the debiased coefficients of every
 mediator selected for at least one outcome, reduces the finite-sample remainder bias, and
-the standard errors account for it. Each TIDE sums first-stage effects times debiased
+the standard errors account for it. Each TIDE sums the product of first-stage effects and debiased
 coefficients over the mediators selected for at least one outcome (or, optionally, over
 the outcome's own selected set). Inference uses Wald intervals (with the Sobel-type
 variance for the TIDE) and joint-significance (MaxP) tests for the PIDEs; the total
@@ -30,7 +30,7 @@ to penalize each mediator-outcome coefficient separately.
 
 # Install
 
-```r
+```{r}
 devtools::install_github("ESunRoc/HDMVMed")
 ```
 
