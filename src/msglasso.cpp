@@ -10,7 +10,7 @@
 // Each block subproblem is solved exactly:
 //   * single-column blocks have a diagonal Hessian, so the block minimizer is
 //     the sparse-group proximal map in closed form;
-//   * multi-column blocks are solved by accelerated proximal gradient 
+//   * multi-column blocks are solved by accelerated proximal gradient
 //	   on the block, which needs only the |J| x |J| Gram matrix;
 //   * the unpenalized columns are updated jointly by least squares.
 // An active-set strategy cycles over the nonzero blocks until convergence and
@@ -64,32 +64,32 @@ double update_unpen(const Problem& pr, double* B, double* R, std::vector<double>
   const int nu = pr.nu, n = pr.n, q = pr.q, P = pr.P;
   if(nu == 0) return 0.0;
   // G = X_U' R  (nu x q)
-  for (int k = 0; k < q; ++k){
+  for(int k = 0; k < q; ++k){
     const double* Rk = R + (size_t)n * k;
-    for (int a = 0; a < nu; ++a){
+    for(int a = 0; a < nu; ++a){
       const double* xj = pr.X + (size_t)n * pr.ucols[a];
       double s = 0.0;
-      for (int i = 0; i < n; ++i) s += xj[i] * Rk[i];
+      for(int i = 0; i < n; ++i) s += xj[i] * Rk[i];
       G[a + nu * k] = s;
     }
   }
   // D = Uinv G
   double dlx = 0.0;
-  for (int k = 0; k < q; ++k){
-    for (int a = 0; a < nu; ++a){
+  for(int k = 0; k < q; ++k){
+    for(int a = 0; a < nu; ++a){
       double s = 0.0;
-      for (int c = 0; c < nu; ++c) s += pr.Uinv[a + nu * c] * G[c + nu * k];
+      for(int c = 0; c < nu; ++c) s += pr.Uinv[a + nu * c] * G[c + nu * k];
       D[a + nu * k] = s;
     }
   }
-  for (int k = 0; k < q; ++k){
+  for(int k = 0; k < q; ++k){
     double* Rk = R + (size_t)n * k;
-    for (int a = 0; a < nu; ++a){
+    for(int a = 0; a < nu; ++a){
       const double d = D[a + nu * k];
       if(d == 0.0) continue;
       const int j = pr.ucols[a];
       const double* xj = pr.X + (size_t)n * j;
-      for (int i = 0; i < n; ++i) Rk[i] -= d * xj[i];
+      for(int i = 0; i < n; ++i) Rk[i] -= d * xj[i];
       B[j + (size_t)P * k] += d;
       dlx = std::max(dlx, pr.h[j] * d * d);
     }
@@ -114,11 +114,11 @@ double update_block(const Problem& pr, int b, double lam1, double lamG, double* 
     const double* xj = pr.X + (size_t)n * j;
     double* u = work.data();
     double nrm2 = 0.0;
-    for (int kk = 0; kk < K; ++kk){
+    for(int kk = 0; kk < K; ++kk){
       const int k = pr.bo[o0 + kk];
       const double* Rk = R + (size_t)n * k;
       double s = 0.0;
-      for (int i = 0; i < n; ++i) s += xj[i] * Rk[i];
+      for(int i = 0; i < n; ++i) s += xj[i] * Rk[i];
       const double z = s * invn + hj * B[j + (size_t)P * k];
       zst[kk] = z;
       u[kk] = soft(z, pen(lam1, pr.W[j + (size_t)P * k]));
@@ -126,14 +126,14 @@ double update_block(const Problem& pr, int b, double lam1, double lamG, double* 
     }
     const double nrm = std::sqrt(nrm2);
     const double scale = (nrm <= tg || nrm == 0.0) ? 0.0 : (1.0 - tg / nrm) / hj;
-    for (int kk = 0; kk < K; ++kk){
+    for(int kk = 0; kk < K; ++kk){
       const int k = pr.bo[o0 + kk];
       const double bnew = u[kk] * scale;
       const double d = bnew - B[j + (size_t)P * k];
       if(bnew != 0.0) nonzero = true;
       if(d == 0.0) continue;
       double* Rk = R + (size_t)n * k;
-      for (int i = 0; i < n; ++i) Rk[i] -= d * xj[i];
+      for(int i = 0; i < n; ++i) Rk[i] -= d * xj[i];
       B[j + (size_t)P * k] = bnew;
       dlx = std::max(dlx, hj * d * d);
     }
@@ -151,14 +151,14 @@ double update_block(const Problem& pr, int b, double lam1, double lamG, double* 
   const double* H = pr.Hcat.data() + pr.Hoff[b];
   const double L = pr.Lb[b];
 
-  for (int kk = 0; kk < K; ++kk){
+  for(int kk = 0; kk < K; ++kk){
     const int k = pr.bo[o0 + kk];
     const double* Rk = R + (size_t)n * k;
-    for (int a = 0; a < m; ++a){
+    for(int a = 0; a < m; ++a){
       const int j = pr.bc[c0 + a];
       const double* xj = pr.X + (size_t)n * j;
       double s = 0.0;
-      for (int i = 0; i < n; ++i) s += xj[i] * Rk[i];
+      for(int i = 0; i < n; ++i) s += xj[i] * Rk[i];
       G0[a + m * kk] = s * invn;
       Bold[a + m * kk] = B[j + (size_t)P * k];
     }
@@ -166,11 +166,11 @@ double update_block(const Problem& pr, int b, double lam1, double lamG, double* 
   // Optimality of B_b = 0: || S(G0 + H Bold, lam1 W) || <= lamG v_b
   double nrm2 = 0.0;
   bool bold_zero = true;
-  for (int kk = 0; kk < K; ++kk){
+  for(int kk = 0; kk < K; ++kk){
     const int k = pr.bo[o0 + kk];
-    for (int a = 0; a < m; ++a){
+    for(int a = 0; a < m; ++a){
       double z = G0[a + m * kk];
-      for (int c = 0; c < m; ++c) z += H[a + m * c] * Bold[c + m * kk];
+      for(int c = 0; c < m; ++c) z += H[a + m * c] * Bold[c + m * kk];
       const int j = pr.bc[c0 + a];
       zst[a + m * kk] = z;
       const double s = soft(z, pen(lam1, pr.W[j + (size_t)P * k]));
@@ -179,20 +179,20 @@ double update_block(const Problem& pr, int b, double lam1, double lamG, double* 
     }
   }
   if(std::sqrt(nrm2) <= tg){
-    for (int i = 0; i < mk; ++i) Bcur[i] = 0.0;
+    for(int i = 0; i < mk; ++i) Bcur[i] = 0.0;
   } else{
     // FISTA on the block with gradient restart.
-    for (int i = 0; i < mk; ++i){ Bcur[i] = Bold[i]; Yt[i] = Bold[i]; }
+    for(int i = 0; i < mk; ++i){ Bcur[i] = Bold[i]; Yt[i] = Bold[i]; }
     double t = 1.0;
-    for (int it = 0; it < pr.maxinner; ++it){
+    for(int it = 0; it < pr.maxinner; ++it){
       // tmp = Yt - Bold ; grad step V = Yt + (G0 - H tmp)/L
-      for (int i = 0; i < mk; ++i) tmp[i] = Yt[i] - Bold[i];
+      for(int i = 0; i < mk; ++i) tmp[i] = Yt[i] - Bold[i];
       double unrm2 = 0.0;
-      for (int kk = 0; kk < K; ++kk){
+      for(int kk = 0; kk < K; ++kk){
         const int k = pr.bo[o0 + kk];
-        for (int a = 0; a < m; ++a){
+        for(int a = 0; a < m; ++a){
           double hv = 0.0;
-          for (int c = 0; c < m; ++c) hv += H[a + m * c] * tmp[c + m * kk];
+          for(int c = 0; c < m; ++c) hv += H[a + m * c] * tmp[c + m * kk];
           const double vv = Yt[a + m * kk] + (G0[a + m * kk] - hv) / L;
           const int j = pr.bc[c0 + a];
           const double s = soft(vv, pen(lam1, pr.W[j + (size_t)P * k]) / L);
@@ -203,7 +203,7 @@ double update_block(const Problem& pr, int b, double lam1, double lamG, double* 
       const double unrm = std::sqrt(unrm2);
       const double sc = (unrm <= tg / L || unrm == 0.0) ? 0.0 : 1.0 - tg / (L * unrm);
       double maxd = 0.0, maxb = 0.0, restart = 0.0;
-      for (int i = 0; i < mk; ++i){
+      for(int i = 0; i < mk; ++i){
         Bnew[i] *= sc;
         maxd = std::max(maxd, std::fabs(Bnew[i] - Bcur[i]));
         maxb = std::max(maxb, std::fabs(Bnew[i]));
@@ -212,7 +212,7 @@ double update_block(const Problem& pr, int b, double lam1, double lamG, double* 
       if(restart > 0.0) t = 1.0;
       const double tn = 0.5 * (1.0 + std::sqrt(1.0 + 4.0 * t * t));
       const double mom = (t - 1.0) / tn;
-      for (int i = 0; i < mk; ++i){
+      for(int i = 0; i < mk; ++i){
         Yt[i] = Bnew[i] + mom * (Bnew[i] - Bcur[i]);
         Bcur[i] = Bnew[i];
       }
@@ -221,17 +221,17 @@ double update_block(const Problem& pr, int b, double lam1, double lamG, double* 
     }
   }
   (void)bold_zero;
-  for (int kk = 0; kk < K; ++kk){
+  for(int kk = 0; kk < K; ++kk){
     const int k = pr.bo[o0 + kk];
     double* Rk = R + (size_t)n * k;
-    for (int a = 0; a < m; ++a){
+    for(int a = 0; a < m; ++a){
       const int j = pr.bc[c0 + a];
       const double bnew = Bcur[a + m * kk];
       const double d = bnew - Bold[a + m * kk];
       if(bnew != 0.0) nonzero = true;
       if(d == 0.0) continue;
       const double* xj = pr.X + (size_t)n * j;
-      for (int i = 0; i < n; ++i) Rk[i] -= d * xj[i];
+      for(int i = 0; i < n; ++i) Rk[i] -= d * xj[i];
       B[j + (size_t)P * k] = bnew;
       dlx = std::max(dlx, pr.h[j] * d * d);
     }
@@ -241,7 +241,7 @@ double update_block(const Problem& pr, int b, double lam1, double lamG, double* 
 
 // Fit at one (lam1, lamG) from the current B, R. Returns number of passes.
 //
-// Sequential strong rule (Tibshirani et al., 2012, adapted to the SGLasso): 
+// Sequential strong rule (Tibshirani et al., 2012, adapted to the SGLasso):
 // a block that was zero at the previous penalty enters the working set
 // only if || S(z_b, (2 lam1 - lam1_prev) W_b) || > (2 lamG - lamG_prev) v_b,
 // where z_b is its gradient at the previous solution. The working set is solved
@@ -253,7 +253,7 @@ int fit_one(const Problem& pr, double lam1, double lamG, double lam1_prev, doubl
             std::vector<char>& inset, std::vector<double>& zst, const std::vector<int>& zoff){
   std::vector<double> G(std::max(1, pr.nu * pr.q)), D(std::max(1, pr.nu * pr.q));
   int maxwork = 1;
-  for (int b = 0; b < pr.nb; ++b){
+  for(int b = 0; b < pr.nb; ++b){
     const int m = pr.bcs[b + 1] - pr.bcs[b], K = pr.bos[b + 1] - pr.bos[b];
     maxwork = std::max(maxwork, (m == 1) ? K : 6 * m * K);
   }
@@ -264,14 +264,14 @@ int fit_one(const Problem& pr, double lam1, double lamG, double lam1_prev, doubl
   if(screen){
     const double t1 = std::max(0.0, 2.0 * lam1 - lam1_prev);
     const double tG = std::max(0.0, 2.0 * lamG - lamG_prev);
-    for (int b = 0; b < pr.nb; ++b){
+    for(int b = 0; b < pr.nb; ++b){
       if(inset[b]) continue;
       const int c0 = pr.bcs[b], m = pr.bcs[b + 1] - c0;
       const int o0 = pr.bos[b], K = pr.bos[b + 1] - o0;
       const double* z = zst.data() + zoff[b];
       double s2 = 0.0;
-      for (int kk = 0; kk < K; ++kk)
-        for (int a = 0; a < m; ++a){
+      for(int kk = 0; kk < K; ++kk)
+        for(int a = 0; a < m; ++a){
           const double w = pr.W[pr.bc[c0 + a] + (size_t)P * pr.bo[o0 + kk]];
           const double sv = soft(z[a + m * kk], pen(t1, w));
           s2 += sv * sv;
@@ -288,12 +288,12 @@ int fit_one(const Problem& pr, double lam1, double lamG, double lam1_prev, doubl
   converged = false;
   while (it < maxit){
     work_set.clear();
-    for (int b = 0; b < pr.nb; ++b) if(inset[b]) work_set.push_back(b);
+    for(int b = 0; b < pr.nb; ++b) if(inset[b]) work_set.push_back(b);
     // Solve on the working set: sweep it, then cycle over its nonzero blocks.
     while (it < maxit){
       double dlx = update_unpen(pr, B, R, G, D);
       active.clear();
-      for (size_t a = 0; a < work_set.size(); ++a){
+      for(size_t a = 0; a < work_set.size(); ++a){
         bool nz;
         const int b = work_set[a];
         dlx = std::max(dlx, update_block(pr, b, lam1, lamG, B, R, work, nz, zst.data() + zoff[b]));
@@ -303,7 +303,7 @@ int fit_one(const Problem& pr, double lam1, double lamG, double lam1_prev, doubl
       if(dlx < thr) break;
       while (it < maxit){
         double d2 = update_unpen(pr, B, R, G, D);
-        for (size_t a = 0; a < active.size(); ++a){
+        for(size_t a = 0; a < active.size(); ++a){
           bool nz;
           const int b = active[a];
           d2 = std::max(d2, update_block(pr, b, lam1, lamG, B, R, work, nz, zst.data() + zoff[b]));
@@ -314,7 +314,7 @@ int fit_one(const Problem& pr, double lam1, double lamG, double lam1_prev, doubl
     }
     // Optimality check of every block outside the working set.
     bool violated = false;
-    for (int b = 0; b < pr.nb; ++b){
+    for(int b = 0; b < pr.nb; ++b){
       if(inset[b]) continue;
       bool nz;
       const double d = update_block(pr, b, lam1, lamG, B, R, work, nz, zst.data() + zoff[b]);
@@ -361,16 +361,16 @@ List msg_path_cpp(NumericMatrix X, NumericMatrix Y, IntegerVector ucols, Numeric
   std::vector<double> B(B0.begin(), B0.end());
   std::vector<double> R(Y.begin(), Y.end());
   // R = Y - X B0
-  for (int k = 0; k < q; ++k)
-    for (int j = 0; j < P; ++j){
+  for(int k = 0; k < q; ++k)
+    for(int j = 0; j < P; ++j){
       const double bjk = B[j + (size_t)P * k];
       if(bjk == 0.0) continue;
       const double* xj = X.begin() + (size_t)n * j;
       double* Rk = R.data() + (size_t)n * k;
-      for (int i = 0; i < n; ++i) Rk[i] -= bjk * xj[i];
+      for(int i = 0; i < n; ++i) Rk[i] -= bjk * xj[i];
     }
   double ss = 0.0;
-  for (size_t i = 0; i < R.size(); ++i) ss += Y[i] * Y[i];
+  for(size_t i = 0; i < R.size(); ++i) ss += Y[i] * Y[i];
   const double thr = tol * std::max(ss / ((double)n * q), 1e-300);
 
   const int nt = Xtest.nrow();
@@ -387,18 +387,18 @@ List msg_path_cpp(NumericMatrix X, NumericMatrix Y, IntegerVector ucols, Numeric
   std::vector<char> inset(pr.nb, 0);
   std::vector<int> zoff(pr.nb);
   int ztot = 0;
-  for (int b = 0; b < pr.nb; ++b){
+  for(int b = 0; b < pr.nb; ++b){
     zoff[b] = ztot;
     ztot += (pr.bcs[b + 1] - pr.bcs[b]) * (pr.bos[b + 1] - pr.bos[b]);
   }
   std::vector<double> zst(std::max(1, ztot), 0.0);
   // Blocks that are nonzero at the start (warm start) begin in the working set.
-  for (int b = 0; b < pr.nb; ++b)
-    for (int a = pr.bcs[b]; a < pr.bcs[b + 1]; ++a)
-      for (int kk = pr.bos[b]; kk < pr.bos[b + 1]; ++kk)
+  for(int b = 0; b < pr.nb; ++b)
+    for(int a = pr.bcs[b]; a < pr.bcs[b + 1]; ++a)
+      for(int kk = pr.bos[b]; kk < pr.bos[b + 1]; ++kk)
         if(B[pr.bc[a] + (size_t)P * pr.bo[kk]] != 0.0) inset[b] = 1;
 
-  for (int l = 0; l < L; ++l){
+  for(int l = 0; l < L; ++l){
     bool cv;
     // At l == 0, the stored gradients are zero, so screening admits nothing and
     // the optimality check over all blocks computes them.
@@ -410,34 +410,34 @@ List msg_path_cpp(NumericMatrix X, NumericMatrix Y, IntegerVector ucols, Numeric
     if(nt > 0){
       double rss = 0.0;
       std::vector<double> pred(nt);
-      for (int k = 0; k < q; ++k){
+      for(int k = 0; k < q; ++k){
         std::fill(pred.begin(), pred.end(), 0.0);
-        for (int j = 0; j < P; ++j){
+        for(int j = 0; j < P; ++j){
           const double bjk = B[j + (size_t)P * k];
           if(bjk == 0.0) continue;
           const double* xj = Xtest.begin() + (size_t)nt * j;
-          for (int i = 0; i < nt; ++i) pred[i] += bjk * xj[i];
+          for(int i = 0; i < nt; ++i) pred[i] += bjk * xj[i];
         }
         const double* yk = Ytest.begin() + (size_t)nt * k;
-        for (int i = 0; i < nt; ++i){ const double e = yk[i] - pred[i]; rss += e * e; }
+        for(int i = 0; i < nt; ++i){ const double e = yk[i] - pred[i]; rss += e * e; }
       }
       test_rss[l] = rss;
     }
     nfit = l + 1;
     // Deviance ratio on the training data, for glmnet-style early stopping.
     double rssl = 0.0;
-    for (size_t i = 0; i < R.size(); ++i) rssl += R[i] * R[i];
+    for(size_t i = 0; i < R.size(); ++i) rssl += R[i] * R[i];
     dev[l] = 1.0 - rssl / std::max(ss, 1e-300);
     Rcpp::checkUserInterrupt();
     if(early_stop){
       // Number of penalized predictors with any nonzero coefficient.
       int nzrows = 0;
       std::vector<char> seen(P, 0);
-      for (int b = 0; b < pr.nb; ++b)
-        for (int a = pr.bcs[b]; a < pr.bcs[b + 1]; ++a){
+      for(int b = 0; b < pr.nb; ++b)
+        for(int a = pr.bcs[b]; a < pr.bcs[b + 1]; ++a){
           const int j = pr.bc[a];
           if(seen[j]) continue;
-          for (int k = 0; k < q; ++k)
+          for(int k = 0; k < q; ++k)
             if(B[j + (size_t)P * k] != 0.0){ seen[j] = 1; ++nzrows; break; }
         }
       if(nzrows > dfmax){ stop_reason = 1; break; }
@@ -465,16 +465,16 @@ double msg_lambda_max_cpp(NumericMatrix X, NumericMatrix R0, IntegerVector bc, I
   const int nb = bcs.size() - 1;
   double lmax = 0.0;
   std::vector<double> z, w;
-  for (int b = 0; b < nb; ++b){
+  for(int b = 0; b < nb; ++b){
     z.clear(); w.clear();
-    for (int a = bcs[b]; a < bcs[b + 1]; ++a){
+    for(int a = bcs[b]; a < bcs[b + 1]; ++a){
       const int j = bc[a];
       const double* xj = X.begin() + (size_t)n * j;
-      for (int kk = bos[b]; kk < bos[b + 1]; ++kk){
+      for(int kk = bos[b]; kk < bos[b + 1]; ++kk){
         const int k = bo[kk];
         const double* rk = R0.begin() + (size_t)n * k;
         double s = 0.0;
-        for (int i = 0; i < n; ++i) s += xj[i] * rk[i];
+        for(int i = 0; i < n; ++i) s += xj[i] * rk[i];
         z.push_back(s / n);
         w.push_back(W[j + (size_t)P * k]);
       }
@@ -483,7 +483,7 @@ double msg_lambda_max_cpp(NumericMatrix X, NumericMatrix R0, IntegerVector bc, I
     if(std::isinf(tv)) continue;
     double hi = 0.0;
     bool unbounded = false;
-    for (size_t i = 0; i < z.size(); ++i){
+    for(size_t i = 0; i < z.size(); ++i){
       if(std::isinf(w[i])) continue;
       if(w[i] <= 0.0){ if(std::fabs(z[i]) > 0.0) unbounded = true; continue; }
       hi = std::max(hi, std::fabs(z[i]) / w[i]);
@@ -492,13 +492,13 @@ double msg_lambda_max_cpp(NumericMatrix X, NumericMatrix R0, IntegerVector bc, I
     if(unbounded){
       // entries with zero weight: block zero iff ||S|| <= lambda * tv; grow hi
       double nz = 0.0;
-      for (size_t i = 0; i < z.size(); ++i) nz += z[i] * z[i];
+      for(size_t i = 0; i < z.size(); ++i) nz += z[i] * z[i];
       hi = std::max(hi, std::sqrt(nz) / tv);
     }
     if(hi <= lmax) continue;
     auto f = [&](double lam){
       double s2 = 0.0;
-      for (size_t i = 0; i < z.size(); ++i){
+      for(size_t i = 0; i < z.size(); ++i){
         const double s = soft(z[i], pen(lam, w[i]));
         s2 += s * s;
       }
@@ -506,7 +506,7 @@ double msg_lambda_max_cpp(NumericMatrix X, NumericMatrix R0, IntegerVector bc, I
     };
     double lo = lmax;
     if(f(lo) <= 0.0) continue;
-    for (int it = 0; it < 100; ++it){
+    for(int it = 0; it < 100; ++it){
       const double mid = 0.5 * (lo + hi);
       if(f(mid) <= 0.0) hi = mid; else lo = mid;
       if(hi - lo <= 1e-12 * hi) break;

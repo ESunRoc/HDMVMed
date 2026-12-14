@@ -1,11 +1,11 @@
 `HDMVMed` is an R package for causal mediation analysis with a high-dimensional set of
 candidate mediators and a set of (possibly grouped/correlated) outcomes, following
-Sun, Xiao and Wu. It estimates the direct effects (DEs), total indirect effects (TIDEs)
+Sun, Xiao and Wu (2026+). It estimates the direct effects (DEs), total indirect effects (TIDEs)
 and mediator-wise partial indirect effects (PIDEs) of an exposure.
 
 # Method
 
-`hdmvmed()` implements the estimator of the adaptive Supplementary Materials:
+`hdmvmed()` implements the high-dimensional multivariate mediation estimator of Sun, Xiao, and Wu (2026+):
 
 1. a multivariate sparse group lasso (MSGLasso) pilot fit of the outcomes on the
    mediators, with the exposure and confounders unpenalized, and the penalties chosen by
@@ -25,8 +25,8 @@ effect is estimated by least squares. Cross-validated tuning and a bootstrap are
 available as options. `hdmvm_sens()` performs a sensitivity analysis for unmeasured
 mediator-outcome confounding.
 
-By default, each mediator forms one group across all outcomes. Use `outcome_groups = seq_len(q)` 
-to penalize each mediator-outcome coefficient separately.
+By default, each mediator forms one group across all outcomes. Setting `outcome_groups = seq_len(q)` 
+penalizes each mediator-outcome coefficient separately.
 
 # Install
 
@@ -49,7 +49,7 @@ Li, Y., Nan, B., and Zhu, J. (2015). Multivariate sparse group lasso for the mul
 multiple linear regression with an arbitrary group structure. *Biometrics*, 71, 354–363.
 
 Sun, E., Xiao, J., and Wu, T. T. Causal mediation analysis for grouped outcomes and
-high-dimensional mediators: identification, inference, and application. Submitted.
+high-dimensional mediators: identification, inference, and application. *Under Review*.
 
 van de Geer, S., Bühlmann, P., Ritov, Y., and Dezeure, R. (2014). On asymptotically optimal
 confidence regions and tests for high-dimensional models. *The Annals of Statistics*, 42,
