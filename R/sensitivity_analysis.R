@@ -389,6 +389,7 @@ hdmvm_sens_signal_sensitivity <- function(fit, c_grid = c(0.25, 0.5, 1, 2, 4), .
 #' A print method for the sensitivity analysis.
 #'
 #' @param x An object of class `hdmvm_sens`
+#' @param ... Misc. arguments
 #'
 #' @returns A pretty-print summary of the sensitivity results.
 #' @export

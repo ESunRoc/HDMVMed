@@ -61,8 +61,7 @@ weights of true and null coefficients more sharply (their ratio is of
 order \eqn{(\varrho_n/b_n)^\nu}), which reduces false selections.}
 
 \item{gamma}{Candidate ratios \eqn{\gamma} of the group to the entrywise
-penalty in the pilot fit; every value must be below \eqn{1/2}, as
-condition (C8) requires. Chosen with the pilot penalty (see
+penalty in the pilot fit; every value must be below \eqn{1/2}. Chosen with the pilot penalty (see
 \code{pilot_selection}).}
 
 \item{nlambda}{Number of penalty levels on each path (pilot, for each
@@ -100,7 +99,7 @@ cover the adaptive MSGLasso (see \emph{Selection} in Details).}
 \code{"1se"} (default) or \code{"min"}.}
 
 \item{theta_const}{The constant \eqn{c} of the nodewise penalty
-\eqn{\lambda_j=c\sqrt{\log(p_n)/n}} (condition C9) used to build the
+\eqn{\lambda_j=c\sqrt{\log(p_n)/n}} used to build the
 debiasing matrix; default 0.1. See \code{\link[=nodewise_lasso]{nodewise_lasso()}} and \emph{Debiasing}
 in Details.}
 
@@ -310,7 +309,7 @@ simultaneous, and the TIDE and PIDE intervals are valid pointwise rather
 than uniformly near the minimum-signal boundary.
 
 \strong{Selection.} Theorem 4 makes the adaptive MSGLasso selection consistent
-for any \eqn{\lambda_n} satisfying the rate condition (C3); it does not
+for any \eqn{\lambda_n} satisfying the rate condition; it does not
 say how to choose \eqn{\lambda_n} in a sample, and Lemma S.2.1 likewise
 requires a pilot penalty of order \eqn{\varrho_n} (Remark S.1.3). By
 default every penalty is chosen by EBIC, and no step uses

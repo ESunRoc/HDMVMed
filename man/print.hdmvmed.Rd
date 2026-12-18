@@ -8,6 +8,10 @@
 }
 \arguments{
 \item{x}{An object of class \code{hdmvmed}}
+
+\item{digits}{Integer; the number of digits to print}
+
+\item{...}{Misc. arguments}
 }
 \value{
 A pretty-print summary of the primary fit results.

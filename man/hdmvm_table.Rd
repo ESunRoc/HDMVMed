@@ -26,7 +26,7 @@ mediator-outcome pairs (TIDEs, DEs and TEs are always shown). Default
 \item{digits}{Number of decimal places shown.}
 
 \item{DT_table}{Logical; return a \code{DT} html widget (default) or the
-underlying data frame.}
+underlying data frame. Defaults to \code{TRUE}}
 }
 \value{
 A \code{datatables} widget or a data frame with columns \code{Outcome},

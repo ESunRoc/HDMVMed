@@ -8,6 +8,8 @@
 }
 \arguments{
 \item{x}{An object of class \code{hdmvm_sens}}
+
+\item{...}{Misc. arguments}
 }
 \value{
 A pretty-print summary of the sensitivity results.

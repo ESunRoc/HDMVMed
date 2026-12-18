@@ -20,7 +20,7 @@ hdmvm_plot_dag(
 )
 }
 \arguments{
-\item{tab}{A data frame: the output of \code{\link[=hdmvm_table]{hdmvm_table()}} with \code{DT_table = FALSE}.}
+\item{tab}{A data frame; the output of \code{\link[=hdmvm_table]{hdmvm_table()}} with \code{DT_table = FALSE}.}
 
 \item{trt_name}{Label for the exposure node. Default \code{"trt"}.}
 
@@ -48,7 +48,7 @@ Invisibly, the \code{igraph} graph (vertex attribute \code{type}; edge
 attributes \code{lty}, \code{color}, \code{label}), drawn as a side effect.
 }
 \description{
-\code{hdmvm_plot_dag()} draws, with \code{igraph}, a directed graph of the exposure,
+\code{hdmvm_plot_dag()} uses \code{igraph} to draw a directed graph of the exposure,
 the mediators with a significant PIDE, the outcomes they affect, and the
 significant direct effects, read from the output of \code{\link[=hdmvm_table]{hdmvm_table()}}.
 }

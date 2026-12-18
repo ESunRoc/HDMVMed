@@ -21,8 +21,7 @@
 #'   weights of true and null coefficients more sharply (their ratio is of
 #'   order \eqn{(\varrho_n/b_n)^\nu}), which reduces false selections.
 #' @param gamma Candidate ratios \eqn{\gamma} of the group to the entrywise
-#'   penalty in the pilot fit; every value must be below \eqn{1/2}, as
-#'   condition (C8) requires. Chosen with the pilot penalty (see
+#'   penalty in the pilot fit; every value must be below \eqn{1/2}. Chosen with the pilot penalty (see
 #'   `pilot_selection`).
 #' @param nlambda Number of penalty levels on each path (pilot, for each
 #'   value of `gamma`, and adaptive).
@@ -51,7 +50,7 @@
 #' @param adaptive_cv_rule Rule for \eqn{\lambda_n} when `selection = "cv"`:
 #'   `"1se"` (default) or `"min"`.
 #' @param theta_const The constant \eqn{c} of the nodewise penalty
-#'   \eqn{\lambda_j=c\sqrt{\log(p_n)/n}} (condition C9) used to build the
+#'   \eqn{\lambda_j=c\sqrt{\log(p_n)/n}} used to build the
 #'   debiasing matrix; default 0.1. See [nodewise_lasso()] and *Debiasing*
 #'   in Details.
 #' @param refine Logical; apply the second debiasing step from the updated
@@ -234,7 +233,7 @@
 #' than uniformly near the minimum-signal boundary.
 #'
 #' **Selection.** Theorem 4 makes the adaptive MSGLasso selection consistent
-#' for any \eqn{\lambda_n} satisfying the rate condition (C3); it does not
+#' for any \eqn{\lambda_n} satisfying the rate condition; it does not
 #' say how to choose \eqn{\lambda_n} in a sample, and Lemma S.2.1 likewise
 #' requires a pilot penalty of order \eqn{\varrho_n} (Remark S.1.3). By
 #' default every penalty is chosen by EBIC, and no step uses
@@ -348,13 +347,14 @@ hdmvmed <- function(mediators, confounders, trt, outcomes,
   pilot_selection <- match.arg(pilot_selection); selection <- match.arg(selection)
   sigma_method <- match.arg(sigma_method); tide_set <- match.arg(tide_set)
   se_method <- match.arg(se_method)
-  if(!identical(ebic_gamma, "auto") && (!is.numeric(ebic_gamma) || length(ebic_gamma) != 1 ||
-                                       ebic_gamma < 0 || ebic_gamma > 1))
+  if(!identical(ebic_gamma, "auto") && (!is.numeric(ebic_gamma) || length(ebic_gamma) != 1 || ebic_gamma < 0 || ebic_gamma > 1)){
     stop("`ebic_gamma` must be \"auto\" or a number in [0, 1].")
+  }
   if(nu < 1) stop("`nu` must be at least 1.")
-  if(any(gamma < 0 | gamma >= 0.5)) stop("Every `gamma` must lie in [0, 1/2) (condition C8).")
-  if(!is.numeric(theta_const) || length(theta_const) != 1 || theta_const <= 0)
+  if(any(gamma < 0 | gamma >= 0.5)) stop("Every `gamma` must lie in [0, 1/2).")
+  if(!is.numeric(theta_const) || length(theta_const) != 1 || theta_const <= 0){
     stop("`theta_const` must be a positive number.")
+  }
   if(folds < 2) stop("At least 2 cross-validation folds are needed.")
   if(level <= 0 || level >= 1) stop("`level` must lie in (0, 1).")
 
@@ -495,6 +495,8 @@ hdmvmed <- function(mediators, confounders, trt, outcomes,
 #' A print method for the primary analysis.
 #'
 #' @param x An object of class `hdmvmed`
+#' @param digits Integer; the number of digits to print
+#' @param ... Misc. arguments
 #'
 #' @returns A pretty-print summary of the primary fit results.
 #' @export

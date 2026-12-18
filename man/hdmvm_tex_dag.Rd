@@ -14,7 +14,7 @@ hdmvm_tex_dag(
 )
 }
 \arguments{
-\item{tab}{A data frame: the output of \code{\link[=hdmvm_table]{hdmvm_table()}} with \code{DT_table = FALSE}.}
+\item{tab}{A data frame; the output of \code{\link[=hdmvm_table]{hdmvm_table()}} with \code{DT_table = FALSE}.}
 
 \item{trt_name}{Label for the exposure node. Default \code{"trt"}.}
 
