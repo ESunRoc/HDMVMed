@@ -48,14 +48,14 @@
 #' \eqn{\rho_k=\sqrt{R^2_MR^2_Y(k)}}. With \eqn{p=q=1}, \eqn{\rho} is the
 #' residual correlation of Imai and Yamamoto (2013).
 #'
-#' **Worst-case bias.** For a linear combination \eqn{c\,\phi_{\cdot k}} of the 
-#' mediator coefficients, the bias is at most \eqn{\vartheta\,g(\rho_k)} with 
-#' \eqn{g(\rho)=\rho/\sqrt{1-\rho^2}} and 
+#' **Worst-case bias.** For a linear combination \eqn{c\,\phi_{\cdot k}} of the
+#' mediator coefficients, the bias is at most \eqn{\vartheta\,g(\rho_k)} with
+#' \eqn{g(\rho)=\rho/\sqrt{1-\rho^2}} and
 #' \eqn{\vartheta=\tilde\sigma_k\sqrt{c\Sigma_M^{-1}c^\top}}, where \eqn{\tilde\sigma_k}
-#'  is the observed residual standard deviation. The bound is attained by a confounder 
-#'  whose mediator loadings are proportional to \eqn{c}. The total effect (`"TE"` rows 
-#'  of the fit) is invariant to this kind of confounding and therefore has no 
-#'  robustness value; a mediator-outcome confounder of the postulated form 
+#'  is the observed residual standard deviation. The bound is attained by a confounder
+#'  whose mediator loadings are proportional to \eqn{c}. The total effect (`"TE"` rows
+#'  of the fit) is invariant to this kind of confounding and therefore has no
+#'  robustness value; a mediator-outcome confounder of the postulated form
 #'  shifts the TIDE and the DE by equal and opposite amounts.
 #'
 #' **Robustness values.** For an interval \eqn{[l,u]} and
@@ -73,11 +73,11 @@
 #' its TIDE set \eqn{\hat T_k} (`fit$tide_set`; the selected set
 #' \eqn{\hat S_k} when the fit used `tide_set = "selected"`), so
 #' \eqn{\vartheta=\tilde\sigma_k\sqrt{\hat Q_{\hat T_k}}} with
-#' \eqn{\hat Q_T=\hat\alpha_T\hat\Theta_{TT}\hat\alpha_T^\top}. 
-#' For the DE, the bound is with the full \eqn{Q=\alpha\Sigma_M^{-1}\alpha^\top}, 
-#' because the pseudo-true exposure coefficient is \eqn{\tau_k-\alpha h_k}, which 
+#' \eqn{\hat Q_T=\hat\alpha_T\hat\Theta_{TT}\hat\alpha_T^\top}.
+#' For the DE, the bound is with the full \eqn{Q=\alpha\Sigma_M^{-1}\alpha^\top},
+#' because the pseudo-true exposure coefficient is \eqn{\tau_k-\alpha h_k}, which
 #' involves every mediator. The plug-in \eqn{\hat\alpha\hat\Theta_{MM}\hat\alpha^\top}
-#' is biased upward  (by about \eqn{p/(n\hat\sigma^2_{A|Z})}, because every 
+#' is biased upward  (by about \eqn{p/(n\hat\sigma^2_{A|Z})}, because every
 #' \eqn{\hat\alpha_j} is noisy), and so conservative; the cross-fitted
 #' \eqn{R^2_{A\sim M}/[\sigma^2_{A|Z}(1-R^2_{A\sim M})]}, with \eqn{R^2_{A\sim M}}
 #' the cross-fitted lasso \eqn{R^2} of the exposure on the mediators given
@@ -85,16 +85,16 @@
 #' takes the larger.
 #'
 #' **Using \eqn{Q_{\hat T_k}} for the DE** (`de_Q = "selected"`) changes what
-#' the bound covers. The DE bias is 
-#' \eqn{-\alpha h_k=-\alpha_{T_k}h_{T_k,k}-\alpha_{T_k^c}h_{T_k^c,k}}, 
-#' and \eqn{Q_{T_k}} accounts only for the first term. The second term is 
-#' negligible only under a local-confounding condition, that is, when the 
-#' confounder's effect on the mediators outside the set is small. Otherwise the 
-#' bound can be too small or too large: \eqn{Q_T} may be larger or smaller than 
-#' \eqn{Q}. With the selected scalar the TIDE and DE bounds are equal and opposite, 
-#' but the estimated total effect \eqn{\hat\delta_k+\hat\zeta_k} is then not 
-#' invariant to confounding: under confounding it is biased by 
-#' \eqn{-\alpha_{T_k^c}h_{T_k^c,k}}. The full scalar keeps the DE bound valid 
+#' the bound covers. The DE bias is
+#' \eqn{-\alpha h_k=-\alpha_{T_k}h_{T_k,k}-\alpha_{T_k^c}h_{T_k^c,k}},
+#' and \eqn{Q_{T_k}} accounts only for the first term. The second term is
+#' negligible only under a local-confounding condition, that is, when the
+#' confounder's effect on the mediators outside the set is small. Otherwise the
+#' bound can be too small or too large: \eqn{Q_T} may be larger or smaller than
+#' \eqn{Q}. With the selected scalar the TIDE and DE bounds are equal and opposite,
+#' but the estimated total effect \eqn{\hat\delta_k+\hat\zeta_k} is then not
+#' invariant to confounding: under confounding it is biased by
+#' \eqn{-\alpha_{T_k^c}h_{T_k^c,k}}. The full scalar keeps the DE bound valid
 #' without that condition, at the price of a noisier estimate of \eqn{Q}.
 #'
 #' **Selection.** With the reference threshold
@@ -111,9 +111,9 @@
 #' pair already exceeds the threshold. Vary \eqn{c_\theta} with
 #' [hdmvm_sens_signal_sensitivity()].
 #'
-#' **Benchmarks.** For each measured confounder \eqn{Z_r}, the part of \eqn{Z_r} 
-#' not explained by the exposure and the other confounders, with variance 
-#' \eqn{\sigma_r^2=\mathrm{Var}_L(Z_r\mid A,Z_{-r})}, implies 
+#' **Benchmarks.** For each measured confounder \eqn{Z_r}, the part of \eqn{Z_r}
+#' not explained by the exposure and the other confounders, with variance
+#' \eqn{\sigma_r^2=\mathrm{Var}_L(Z_r\mid A,Z_{-r})}, implies
 #' \eqn{R^{2,(r)}_M} and \eqn{R^{2,(r)}_Y(k)}.
 #'
 #' @references
@@ -384,7 +384,13 @@ hdmvm_sens_signal_sensitivity <- function(fit, c_grid = c(0.25, 0.5, 1, 2, 4), .
   }))
 }
 
-
+#' Print method for sensitivity analysis
+#'
+#' A print method for the sensitivity analysis.
+#'
+#' @param x An object of class `hdmvm_sens`
+#'
+#' @returns A pretty-print summary of the sensitivity results.
 #' @export
 print.hdmvm_sens <- function(x, ...){
   m <- x$meta

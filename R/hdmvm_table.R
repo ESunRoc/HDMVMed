@@ -12,7 +12,7 @@
 #'   `FALSE`.
 #' @param digits Number of decimal places shown.
 #' @param DT_table Logical; return a `DT` html widget (default) or the
-#'   underlying data frame.
+#'   underlying data frame. Defaults to `TRUE`
 #'
 #' @returns A `datatables` widget or a data frame with columns `Outcome`,
 #'   `Effect` (`"PIDE"`, `"TIDE"`, `"DE"` or `"TE"`), `Mediator`, `Estimate`,

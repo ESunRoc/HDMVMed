@@ -5,12 +5,7 @@ Authors@R:
     person("Eli", "Sun", , "eli_sun@urmc.rochester.edu", role = c("aut", "cre"))
 Description: Estimates and performs inference on the direct and indirect
     effects of an exposure acting through a set of high-dimensional mediators
-    on a set of possibly grouped, correlated outcomes. Mediators are selected
-    by an adaptive multivariate sparse group lasso whose weights come from a
-    debiased pilot fit; indirect and direct effects are estimated from debiased
-    coefficients, each total indirect effect over the mediators selected for
-    at least one outcome, with Wald intervals and joint-significance tests; total
-    effects are estimated by least squares. Includes a fast multivariate sparse group 
+    on a set of possibly grouped, correlated outcomes. Includes a fast multivariate sparse group 
     lasso solver and a sensitivity analysis for unmeasured mediator-outcome confounding. 
 License: GPL (>= 2)
 Encoding: UTF-8

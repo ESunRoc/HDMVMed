@@ -11,4 +11,5 @@
 #' @importFrom stats coef lm median p.adjust pnorm pt qnorm quantile residuals sd setNames var
 #' @importFrom graphics abline legend points text
 #' @importFrom utils capture.output
+#'
 "_PACKAGE"

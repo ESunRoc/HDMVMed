@@ -490,6 +490,13 @@ hdmvmed <- function(mediators, confounders, trt, outcomes,
 }
 
 
+#' Print method for main analysis
+#'
+#' A print method for the primary analysis.
+#'
+#' @param x An object of class `hdmvmed`
+#'
+#' @returns A pretty-print summary of the primary fit results.
 #' @export
 print.hdmvmed <- function(x, digits = 3, ...){
   int <- x$internals

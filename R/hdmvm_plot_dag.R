@@ -1,10 +1,10 @@
 #' Draw a DAG of the significant mediation pathways
 #'
-#' `hdmvm_plot_dag()` draws, with `igraph`, a directed graph of the exposure,
+#' `hdmvm_plot_dag()` uses `igraph` to draw a directed graph of the exposure,
 #' the mediators with a significant PIDE, the outcomes they affect, and the
 #' significant direct effects, read from the output of [hdmvm_table()].
 #'
-#' @param tab A data frame: the output of [hdmvm_table()] with `DT_table = FALSE`.
+#' @param tab A data frame; the output of [hdmvm_table()] with `DT_table = FALSE`.
 #' @param trt_name Label for the exposure node. Default `"trt"`.
 #' @param alpha Significance threshold for including a pathway. Default 0.1.
 #' @param use_adj Logical; use the adjusted \eqn{p}-values (default `TRUE`).
@@ -84,7 +84,7 @@ hdmvm_plot_dag <- function(tab, trt_name = "trt", alpha = 0.1, use_adj = TRUE, s
   op <- graphics::par(no.readonly = TRUE); on.exit(graphics::par(op), add = TRUE)
   igraph::plot.igraph(g, layout = layout_mat, vertex.shape = vshape[igraph::V(g)$type],
                       vertex.color = vcolor[igraph::V(g)$type], vertex.label = igraph::V(g)$name,
-                      vertex.label.color = "black", vertex.size = vertex.size,
+                      vertex.label.color = "#000000", vertex.size = vertex.size,
                       vertex.label.cex = vertex.label.cex, edge.lty = igraph::E(g)$lty,
                       edge.color = grDevices::adjustcolor(igraph::E(g)$color, alpha.f = edge_alpha),
                       edge.label = igraph::E(g)$label, edge.label.cex = 0.75,
